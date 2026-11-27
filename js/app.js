@@ -62,6 +62,7 @@
   function abrir() {
     if (abierta) return;
     abierta = true;
+    encenderMusica(); // aprovecha este toque: es el único momento en que el navegador deja sonar el audio
     const t = reducido ? [0, 0, 0] : [0, 750, 1700];
     setTimeout(() => sobre.classList.add('abierto'), t[0]);
     setTimeout(() => sobre.classList.add('sacar'), t[1]);
@@ -69,7 +70,7 @@
       portada.classList.add('fuera');
       document.body.classList.remove('bloqueado');
       window.scrollTo(0, 0);
-      if (musicaLista) mostrarMusica();
+      mostrarMusica();
       $('#guia').hidden = false; actualizarGuia();
       setTimeout(() => portada.remove(), 1000);
     }, t[2]);
@@ -238,19 +239,34 @@
   }, { threshold: 0.15 });
   document.querySelectorAll('.revelar').forEach((s) => obsRevelar.observe(s));
 
-  /* ---------- Música opcional (nunca automática) ---------- */
+  /* ---------- Música: suena sola al abrir el sobre ----------
+     Los navegadores del celular no dejan que una página empiece a sonar por su
+     cuenta: solo permiten el audio que nace de un toque de la persona. Por eso
+     la canción se lanza desde el mismo toque que abre el sobre (ver abrir()),
+     y no hace falta tocar el botón. El botón queda para silenciarla.
+     Si algún navegador aun así lo impide, el botón sigue estando ahí.          */
   const audio = $('#audio');
   const btnM = $('#btnMusica');
-  let musicaLista = false;
   if (C.musica) {
-    audio.preload = 'metadata';
-    audio.addEventListener('loadedmetadata', () => { musicaLista = true; if (abierta && !document.getElementById('portada')) mostrarMusica(); }, { once: true });
+    audio.preload = 'auto'; // descargada de antemano, para que no tarde en sonar
     audio.src = C.musica;
   }
   audio.volume = 0.6;
+  function marcarBoton() {
+    const sonando = !audio.paused;
+    btnM.setAttribute('aria-pressed', sonando ? 'true' : 'false');
+    btnM.setAttribute('aria-label', sonando ? 'Silenciar la música' : 'Poner la música');
+  }
+  function encenderMusica() {
+    if (!C.musica) return;
+    Promise.resolve(audio.play()).catch(() => {}).then(marcarBoton);
+  }
   function mostrarMusica() {
+    if (!C.musica) return;
     btnM.hidden = false;
+    marcarBoton();
     const p = $('#pistaMusica');
+    p.textContent = audio.paused ? 'Toca para escuchar música' : 'Toca para silenciar la música';
     p.hidden = false;
     setTimeout(() => p.classList.add('ver'), 300);
     setTimeout(() => p.classList.remove('ver'), 5200);
@@ -258,11 +274,9 @@
   }
   btnM.addEventListener('click', async () => {
     $('#pistaMusica').hidden = true;
-    if (audio.paused) {
-      try { await audio.play(); btnM.setAttribute('aria-pressed', 'true'); btnM.setAttribute('aria-label', 'Pausar música'); } catch (e) { /* el navegador no permitió reproducir */ }
-    } else {
-      audio.pause(); btnM.setAttribute('aria-pressed', 'false'); btnM.setAttribute('aria-label', 'Reproducir música');
-    }
+    if (audio.paused) { try { await audio.play(); } catch (e) { /* el navegador no permitió reproducir */ } }
+    else { audio.pause(); }
+    marcarBoton();
   });
 
   /* ---------- Flecha guía: lleva a la siguiente sección ---------- */
