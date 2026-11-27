@@ -29,7 +29,10 @@ Todo el contenido está en un solo archivo: `js/config.js` — nombres, fechas,
 textos, el enlace del mapa y la lista de fotos. No hace falta tocar nada más.
 
 - **Fotos:** van en `assets/fotos`. Si falta una, sale un marco elegante en su lugar.
-- **Música:** `assets/musica/cancion.mp3`. Nunca suena sola; hay un botón para activarla.
+- **Música:** `assets/musica/cancion.mp3`. Empieza sola en cuanto tocan el sobre, y
+  el botón de la esquina sirve para silenciarla. No puede sonar antes de ese toque:
+  los navegadores del celular solo dejan sonar el audio que nace de un toque de la
+  persona, y si una página lo intenta al cargar, la silencian sin avisar.
 - **La dirección de la casa no se publica**, a propósito: la celebración solo dice
   «a pocos metros de la parroquia». Si la quieres poner, es el campo `direccion`
   dentro de `celebracion`.
